@@ -1,0 +1,26 @@
+01 / SOURCE
+Country archive
+
+NASA FIRMS country archive, SP. MODIS and Suomi VIIRS are shown separately. The MVP uses one archive source across all years.
+
+Counts come from the NASA FIRMS country archive (SP). In our Punjab test window (15 Oct-15 Nov 2025), the area API returned more detections than the archive (MODIS 3,487 vs 3,218; Suomi VIIRS 6,427 vs 4,363). Cause not verified.
+
+On individual days, sensors can return very different counts. MODIS on 10 Nov 2025 returned 7 and Suomi VIIRS on 12 Nov 2025 returned 10 in the area-API test. Other sensor-day counts reached hundreds. Cause not verified.
+
+02 / METHOD
+Cell-day harmonisation
+
+Default filters retain type 0, MODIS confidence of at least 30, and VIIRS confidence n or h. The two confidence scales are never averaged.
+
+Merged counts snap detections to 0.01° cells and count unique cell–day pairs across sensors. This is harmonised, provisional / uncalibrated. Merged values require loaded archives for both sensors in the month.
+
+The day count means days with at least one detection before filtering. A hatched cell means fewer than half the calendar days have detections. This measure cannot establish satellite observation effort.
+
+03 / LIMITATIONS
+Reading the results
+
+Counts are detections and do not measure burned area. Nearby detections do not prove damage. Satellite overpass timing can miss activity.
+
+Baselines compare the same month in other years. P10, P90 and P95 use linear interpolation. Fewer than five baseline years produces an insufficient-baseline warning. A zero median has no percentage deviation.
+
+Missing months remain blank. Maps use 0.05° grid cells. The highest-count 5,000 cells are shown when the limit is reached.

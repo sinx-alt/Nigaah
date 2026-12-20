@@ -1,0 +1,127 @@
+{
+  "checks": [
+    {
+      "state": "Punjab",
+      "type": "0",
+      "screen_counts": [
+        2798,
+        3467,
+        5692
+      ]
+    },
+    {
+      "state": "Uttarakhand",
+      "type": "all",
+      "screen_counts": [
+        89,
+        478,
+        499
+      ]
+    },
+    {
+      "state": "Odisha",
+      "type": "0",
+      "screen_counts": [
+        33,
+        404,
+        370
+      ]
+    },
+    {
+      "calendar": "Odisha",
+      "sensor": "viirs",
+      "november_2025": 605
+    },
+    {
+      "state": "Punjab",
+      "type": "0",
+      "screen_counts": [
+        2798,
+        3467,
+        5692
+      ]
+    },
+    {
+      "calendar": "Punjab",
+      "sensor": "merged",
+      "november_2025": 4157
+    },
+    {
+      "anomaly": "Punjab",
+      "year": 2025,
+      "type": "0",
+      "screen_counts": [
+        2170,
+        2431,
+        4157
+      ]
+    },
+    {
+      "anomaly": "Punjab",
+      "year": 2024,
+      "type": "0",
+      "screen_counts": [
+        3219,
+        6240,
+        8500
+      ]
+    },
+    {
+      "anomaly": "Uttarakhand",
+      "year": 2024,
+      "type": "all",
+      "screen_counts": [
+        34,
+        183,
+        194
+      ]
+    },
+    {
+      "method_cards": 3
+    }
+  ],
+  "console_errors": [],
+  "failed_requests": [],
+  "canceled_requests": [
+    {
+      "url": "http://localhost:8000/api/hotspots?state=Uttarakhand&sensor=merged&start=2025-10-15&end=2025-11-15&modis_min=30&viirs=n%2Ch&type=0",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/regions/Uttarakhand/summary?start=2025-10-15&end=2025-11-15&modis_min=30&viirs=n%2Ch&type=0",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/hotspots?state=Uttarakhand&sensor=modis&start=2025-10-15&end=2025-11-15&modis_min=30&viirs=n%2Ch&type=0",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/regions/Odisha/summary?start=2025-10-15&end=2025-11-15&modis_min=30&viirs=n%2Ch&type=all",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/regions/Odisha/calendar?modis_min=30&viirs=n%2Ch&type=all",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/regions/Uttarakhand/summary?start=2025-10-15&end=2025-11-15&modis_min=30&viirs=n%2Ch&type=0",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/regions/Uttarakhand/anomaly?year=2024&month=11&modis_min=30&viirs=n%2Ch&type=0",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    },
+    {
+      "url": "http://localhost:8000/api/regions/Uttarakhand/summary?start=2025-10-15&end=2025-11-15&modis_min=30&viirs=n%2Ch&type=all",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    }
+  ]
+}

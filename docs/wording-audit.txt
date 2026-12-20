@@ -1,0 +1,29 @@
+Search terms: fires, coverage, burned area, confirmed, damage, risk score
+Occurrences include code identifiers. Coverage identifiers count detection days, not satellite coverage.
+Burned area and damage occur only in limitation statements.
+
+backend\data_access.py:72: coverage = defaultdict(set)
+backend\data_access.py:76: coverage[sensor].add(day)
+backend\data_access.py:86: days = sorted(set().union(*coverage.values())) if coverage else []
+backend\data_access.py:92: sensor_days = {s: {d for d in coverage[s] if d.startswith(prefix)} for s in SENSORS}
+backend\data_access.py:101: "coverage": {s: {"days": len(day_sets[s]), "total_days": total,
+backend\data_access.py:109: if day in coverage[sensor]:
+backend\data_access.py:168: "merged": merged, "coverage_days": {s: raw_days.get(s, 0) for s in SENSORS}}
+backend\main.py:132: "coverage": target["coverage"][sensor] if target else None,
+backend\main.py:191: "limitations": ["Counts are detections, not burned area.",
+backend\main.py:192: "Nearby detections do not prove damage.",
+frontend\src\main.tsx:79: {s !== "merged" && <small>{data.coverage_days[s]} / {data.total_days} days with at least one detection</small>}
+frontend\src\main.tsx:80: {s !== "merged" && data.coverage_days[s] / data.total_days < 0.5 &&
+frontend\src\main.tsx:81: <small className="coverage-warning">Few days with at least one detection</small>}
+frontend\src\main.tsx:98: const coverage = row?.coverage[sensor];
+frontend\src\main.tsx:99: const title = `${m} ${year}: ${value == null ? "No data" : format(value) + (sensor === "merged" ? " cell-days" : " detections")} · ${coverage ? `${coverage.days}/${coverage.total_days} days with at least one detection` : "No data"}`;
+frontend\src\main.tsx:101: className={`heat ${value == null ? "missing" : ""} ${coverage?.low && value != null ? "low" : ""}`}
+frontend\src\main.tsx:139: <small>{item.coverage ? `${item.coverage.days}/${item.coverage.total_days} days with at least one detection` : "No data"} ·
+frontend\src\main.tsx:141: {item.coverage?.low && <div className="warning">Few days with at least one detection.</div>}
+frontend\src\main.tsx:158: <p>Counts are detections and do not measure burned area. Nearby detections do not prove damage. Satellite overpass timing can miss activity.</p>
+frontend\src\main.tsx:271: <footer>NASA FIRMS country archive · Detections do not measure burned area.</footer>
+frontend\src\style.css:139: .count-card .coverage-warning { color: #d4bb89; }
+frontend\src\types.ts:5: export type Coverage = { days: number; total_days: number; low: boolean };
+frontend\src\types.ts:9: coverage: Record<Sensor, Coverage>;
+frontend\src\types.ts:16: total_days: number; coverage_days: Record<"modis" | "viirs", number>;
+frontend\src\types.ts:22: years_used: number[]; coverage: Coverage | null; why: string;

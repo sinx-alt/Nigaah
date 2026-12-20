@@ -1,0 +1,12 @@
+.env
+data/raw/
+.venv/
+node_modules/
+__pycache__/
+frontend/dist/
+frontend/.npm-logs/
+*.log
+data/aggregates/
+data/processed/archive/
+data/processed/archive_status.json
+data/processed/
