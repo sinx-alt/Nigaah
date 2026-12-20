@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { format, query, useApi } from "./api";
-import { MapView } from "./MapView";
+import { heatTone, MapView } from "./MapView";
 import type {
   Analysis, Cell, Filters, Month, Provenance, Region, Sensor, StateName, Summary, Tab,
 } from "./types";
@@ -88,34 +88,47 @@ function CalendarView({ months, sensor, onPick }: {
   months: Month[]; sensor: Sensor; onPick: (year: number, month: number) => void;
 }) {
   const years = [...new Set(months.map(m => m.year))].sort((a, b) => b - a);
-  const max = Math.max(1, ...months.map(m => m[sensor] ?? 0));
+  const max = Math.max(0, ...months.map(m => m[sensor] ?? 0));
   const lookup = new Map(months.map(m => [`${m.year}-${m.month}`, m]));
-  return <div className="calendar-scroll"><table className="calendar">
+  const peaks = new Map<number, { month: number; value: number }>();
+  for (const m of months) {
+    const value = m[sensor] ?? 0;
+    const peak = peaks.get(m.year);
+    if (value > 0 && (!peak || value > peak.value || (value === peak.value && m.month < peak.month)))
+      peaks.set(m.year, { month: m.month, value });
+  }
+  return <><div className="calendar-legend">
+    <span>{sensor === "merged" ? "Cell-days" : "Detections"} · log scale</span>
+    <div className="legend-colors" />
+    <div className="legend-labels"><span>Low · {max ? 1 : 0}</span><span>High · {format(max)}</span></div>
+  </div><div className="calendar-scroll"><table className="calendar">
     <thead><tr><th>Year</th>{MONTHS.map(m => <th key={m}>{m}</th>)}</tr></thead>
     <tbody>{years.map(year => <tr key={year}><th>{year}</th>{MONTHS.map((m, i) => {
       const row = lookup.get(`${year}-${i + 1}`);
       const value = row?.[sensor] ?? null;
       const coverage = row?.coverage[sensor];
+      const tone = value != null && value > 0 ? heatTone(value, max) : null;
+      const peak = peaks.get(year)?.month === i + 1;
       const title = `${m} ${year}: ${value == null ? "No data" : format(value) + (sensor === "merged" ? " cell-days" : " detections")} · ${coverage ? `${coverage.days}/${coverage.total_days} days with at least one detection` : "No data"}`;
       return <td key={m}><button title={title} aria-label={title} disabled={value == null}
-        className={`heat ${value == null ? "missing" : ""} ${coverage?.low && value != null ? "low" : ""}`}
-        style={value == null ? undefined : { backgroundColor: `rgba(217, 164, 65, ${0.15 + 0.8 * Math.sqrt(value / max)})` }}
-        onClick={() => onPick(year, i + 1)}>{value == null ? "—" : format(value)}</button></td>;
+        className={`heat ${value == null ? "missing" : ""} ${coverage?.low && value != null ? "low" : ""} ${tone?.className ?? "neutral"} ${peak ? "peak" : ""}`}
+        style={tone?.style}
+        onClick={() => onPick(year, i + 1)}><span>{value == null ? "—" : format(value)}</span></button></td>;
     })}</tr>)}</tbody>
-  </table></div>;
+  </table></div></>;
 }
 
 function RangeChart({ item }: { item: Analysis }) {
   if (item.p10 == null || item.p90 == null || item.median == null) return null;
   const max = Math.max(1, item.p90, item.current ?? 0, item.p95 ?? 0) * 1.08;
   const x = (v: number) => 16 + v / max * 288;
-  return <div className="range-chart">
+  return <div className={`range-chart ${item.class ?? ""}`}>
     <svg viewBox="0 0 320 56" role="img" aria-label="Baseline percentile range and current value">
-      <line x1="16" x2="304" y1="26" y2="26" stroke="#555250" strokeWidth="3" />
+      <line x1="16" x2="304" y1="26" y2="26" strokeWidth="3" />
       <rect x={x(item.p10)} y="17" width={Math.max(2, x(item.p90) - x(item.p10))} height="18"
-        rx="4" fill="#3F7D4E" />
-      <line x1={x(item.median)} x2={x(item.median)} y1="13" y2="39" stroke="#b2d6b8" strokeWidth="2" />
-      {item.current != null && <circle cx={x(item.current)} cy="26" r="6" fill="#D9A441" stroke="#1F1D1E" strokeWidth="2" />}
+        rx="4" />
+      <line x1={x(item.median)} x2={x(item.median)} y1="13" y2="39" strokeWidth="2" />
+      {item.current != null && <circle cx={x(item.current)} cy="26" r="6" strokeWidth="2" />}
     </svg>
     <div className="chart-key"><span><i className="green-dot" /> P10–P90</span>
       <span><i className="amber-dot" /> This year</span></div>

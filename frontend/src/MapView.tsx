@@ -1,10 +1,21 @@
 import { useMemo, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { Boundary, Cell, Sensor } from "./types";
 import { format } from "./api";
 
 const W = 900, H = 570;
-const colors = ["#51613b", "#829044", "#b2a04b", "#d9a441", "#d47836", "#c0562b"];
+
+// The calendar and map share a log scale. Zero and missing values stay neutral.
+export function heatTone(count: number, max: number) {
+  const level = count > 0 && max > 1 ? Math.min(1, Math.log(count) / Math.log(max)) : 0;
+  const stage = level < 0.58 ? "low" : "high";
+  const mix = stage === "low" ? level / 0.58 : (level - 0.58) / 0.42;
+  const ink = level < 0.31 ? "light" : level < 0.4 ? "bridge" : "dark";
+  return {
+    className: `heat-tone heat-tone-${stage} heat-ink-${ink}`,
+    style: { "--heat-mix": `${Math.min(100, Math.max(0, mix * 100))}%` } as CSSProperties,
+  };
+}
 
 function rings(boundary: Boundary): number[][][] {
   return boundary.features.flatMap(feature => {
@@ -36,10 +47,8 @@ export function MapView({ boundary, cells, truncated, sensor }: {
       `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ") + " Z");
     return { x, y, paths, dx: 0.05 * aspect * scale, dy: 0.05 * scale };
   }, [boundary]);
-  const max = Math.max(1, ...cells.map(c => c.count));
-  function color(n: number) {
-    return colors[Math.min(colors.length - 1, Math.floor(Math.sqrt(n / max) * colors.length))];
-  }
+  const max = Math.max(0, ...cells.map(c => c.count));
+  const min = cells.length ? Math.min(...cells.map(c => c.count)) : 0;
   function down(e: PointerEvent<SVGSVGElement>) {
     if (e.button !== 0) return;
     drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
@@ -60,19 +69,19 @@ export function MapView({ boundary, cells, truncated, sensor }: {
       onPointerCancel={() => { drag.current = null; }} aria-label="State detection grid map">
       <defs>
         <pattern id="map-grid" width="38" height="38" patternUnits="userSpaceOnUse">
-          <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#353332" strokeWidth="1" />
+          <path d="M 38 0 L 0 0 0 38" fill="none" strokeWidth="1" />
         </pattern>
       </defs>
-      <rect width={W} height={H} fill="#242223" />
+      <rect width={W} height={H} />
       <rect width={W} height={H} fill="url(#map-grid)" />
       {projection && <g transform={`translate(${W / 2 + pan.x} ${H / 2 + pan.y}) scale(${zoom}) translate(${-W / 2} ${-H / 2})`}>
-        <path d={projection.paths.join(" ")} fill="#33332c" fillRule="evenodd"
-          stroke="#777863" strokeWidth={1.7 / zoom} />
+        <path d={projection.paths.join(" ")} fillRule="evenodd" strokeWidth={1.7 / zoom} />
         {cells.map(c => <rect key={`${c.latitude},${c.longitude}`}
+          {...heatTone(c.count, max)}
           x={projection.x(c.longitude) - projection.dx / 2}
           y={projection.y(c.latitude) - projection.dy / 2}
-          width={projection.dx} height={projection.dy} fill={color(c.count)}
-          stroke="#242223" strokeWidth={0.7 / zoom}
+          width={projection.dx} height={projection.dy}
+          strokeWidth={0.7 / zoom}
           onPointerEnter={() => { if (!drag.current) setHover(c); }}
           onPointerLeave={() => setHover(null)}>
           <title>{format(c.count)} {sensor === "merged" ? "cell-days" : "detections"}</title>
@@ -86,8 +95,8 @@ export function MapView({ boundary, cells, truncated, sensor }: {
     </div>
     <div className="map-note">geoBoundaries · 0.05° grid {truncated && "· top 5,000 cells"}</div>
     {hover && <div className="map-tooltip">{format(hover.count)} · {hover.latitude.toFixed(2)}°, {hover.longitude.toFixed(2)}°</div>}
-    <div className="legend"><span>{sensor === "merged" ? "Cell-days" : "Detections"}</span><div className="legend-colors">
-      {colors.map(c => <i key={c} style={{ background: c }} />)}
-    </div><div className="legend-labels"><span>Low</span><span>{format(max)}</span></div></div>
+    <div className="legend"><span>{sensor === "merged" ? "Cell-days" : "Detections"} · log</span>
+      <div className="legend-colors" />
+      <div className="legend-labels"><span>Low {format(min)}</span><span>High {format(max)}</span></div></div>
   </div>;
 }
